@@ -166,7 +166,7 @@ function deduplicateWorldDynamicPools(world, remapMap) {
   if (world.atmosphere?.landmarkNeonMaterials) {
     deduplicateAnimatedMatList(
       world.atmosphere.landmarkNeonMaterials,
-      (m) => `${snapEmissiveAccentHex(m.color?.getHex?.() ?? 0xffffff) || LEGO_COLORS.white}_${m.transparent ? Math.round((m.userData?.maxOpacity ?? m.opacity ?? 0.28) * 2) : 'op'}`,
+      (m) => `${snapEmissiveAccentHex(m.color?.getHex?.() ?? 0xffffff) || LEGO_COLORS.white}_${m.transparent ? Math.round((m.userData?.maxOpacity ?? m.opacity ?? 0.28) * 2) : 'op'}${m.vertexColors ? `_vc${m.color?.getHex?.() ?? 0}` : ''}`,
       remapMap
     );
   }

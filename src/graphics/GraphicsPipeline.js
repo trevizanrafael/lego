@@ -25,8 +25,9 @@ export const GOTHAM_NOIR_SHADER = {
     tDiffuse: { value: null },
     uTime: { value: 0 },
     uDesaturate: { value: 0.34 },
-    uContrast: { value: 1.15 },
-    uVignette: { value: 0.44 },
+    uContrast: { value: 0.32 }, // 0 = neutro, 1 = curva S completa (não esmaga os pretos)
+    uBrightness: { value: 1.0 }, // ajuste "Brilho" do jogador
+    uVignette: { value: 0.34 },
     uGrain: { value: 0.016 },
     uKillFlash: { value: 0.0 }
   },
@@ -42,6 +43,7 @@ export const GOTHAM_NOIR_SHADER = {
     uniform float uTime;
     uniform float uDesaturate;
     uniform float uContrast;
+    uniform float uBrightness;
     uniform float uVignette;
     uniform float uGrain;
     uniform float uKillFlash;
@@ -58,7 +60,9 @@ export const GOTHAM_NOIR_SHADER = {
       float accentKeep = clamp(max(redDominance, max(amberDominance * 0.75, violetDominance)), 0.0, 0.85);
 
       col = mix(col, vec3(luma), uDesaturate * (1.0 - accentKeep));
-      col = clamp((col - 0.46) * uContrast + 0.44, 0.0, 1.0);
+      col = clamp(col, 0.0, 1.0);
+      col = pow(col, vec3(1.0 / max(uBrightness, 0.1)));
+      col = mix(col, col * col * (3.0 - 2.0 * col), uContrast);
 
       float shadowMask = 1.0 - smoothstep(0.0, 0.45, luma);
       float highlightMask = smoothstep(0.55, 1.0, luma);
@@ -390,6 +394,7 @@ export class GraphicsPipeline {
       }
     }
     if (this.smaaPass) this.smaaPass.enabled = Boolean(p.useComposer && p.aa === 'smaa');
+    this._applyBrightness();
   }
 
   _updateAutoDRS(dt) {
@@ -475,6 +480,22 @@ export class GraphicsPipeline {
     el.classList?.remove('hidden');
     el.classList?.toggle('is-active', active);
     if (el.style) el.style.opacity = active ? String(Number(k.toFixed(4))) : '0';
+  }
+
+  /** Ajuste "Brilho" do jogador (0.7 a 1.6). Sem pós-processamento, atua na exposição do renderer. */
+  setBrightness(value = 1.0) {
+    const v = Number(value);
+    this.brightness = Number.isFinite(v) ? Math.max(0.7, Math.min(1.6, v)) : 1.0;
+    this._applyBrightness();
+  }
+
+  _applyBrightness() {
+    const v = this.brightness ?? 1.0;
+    const gradeOn = Boolean(this.composer && this.noirPass?.enabled && this._activeProfile?.useComposer);
+    if (this.noirPass?.uniforms?.uBrightness) this.noirPass.uniforms.uBrightness.value = v;
+    if (!this.renderer || typeof this.renderer.toneMappingExposure !== 'number') return;
+    this._baseExposure ??= this.renderer.toneMappingExposure;
+    this.renderer.toneMappingExposure = gradeOn ? this._baseExposure : this._baseExposure * Math.pow(v, 1.8);
   }
 
   setKillEffectEnabled(enabled = true) {

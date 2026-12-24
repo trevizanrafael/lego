@@ -1,13 +1,18 @@
 import * as THREE from 'three';
+import { LEGO_SHADER_GLOBALS } from '../../materials/modules/SceneAndWaterShaders.js';
 import { getLegoMaterial } from '../../materials/LegoMaterials.js';
 import { getCachedFacadeMaterials, mergeBufferGeometries } from '../BuildingGenerator.js';
 import { RIVER_BRIDGE_SPECS } from '../RoadGridBuilder.js';
 import { WORLD_SCALE, IS_SCALED_WORLD, ROAD, ws, fromWs } from '../core/WorldLayoutScale.js';
+import { applyBeamFade, applyPoolFade, createUplightGeometry } from './LightBeamFade.js';
 import { createSkyDomeUniforms, createSkyDomeMaterial } from './AtmosphereScheduleAndShader.js';
 
 // ============================================================================
 // 1. SKYDOME PROCEDURAL (SHADER LEVE) + SOL + LUA CHEIA LEGO + 1.200 ESTRELAS
 // ============================================================================
+const ENV_SCALE_NIGHT = 0.62;
+const ENV_SCALE_DAY = 0.95;
+
 export function initCelestialSkyDomeStarsSunAndMoon(mgr) {
   mgr.celestialRoot = new THREE.Group();
   mgr.celestialRoot.name = 'celestial_sky_root';
@@ -275,12 +280,15 @@ export function initCitywideStreetlampsAndCones(mgr) {
   const bulbGeo = new THREE.SphereGeometry(0.32, 8, 6);
   const coneGeo = new THREE.ConeGeometry(1.0, 1.0, 12, 1, true);
   coneGeo.translate(0, -0.5, 0);
+  applyBeamFade(coneGeo);
   const poolGeo = new THREE.CircleGeometry(1.0, 14);
   poolGeo.rotateX(-Math.PI / 2);
+  applyPoolFade(poolGeo);
 
   mgr.bulbInstMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   mgr.coneInstMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
+    vertexColors: true,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -289,6 +297,7 @@ export function initCitywideStreetlampsAndCones(mgr) {
   });
   mgr.poolInstMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
+    vertexColors: true,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -383,8 +392,9 @@ export function initLandmarkNeonAndLighthouses(mgr) {
   mgr.scene.add(heroCrownGlow);
 
   // 3.3 Fachada Dourada do Super Banco Central + Painéis Neon de Times Square
-  const bankGlowMat = makeNeonHaloMat(0xd99b16, 0.14);
-  const bankUplight = new THREE.Mesh(new THREE.BoxGeometry(88, 28, 6), bankGlowMat);
+  const bankGlowMat = makeNeonHaloMat(0xd99b16, 0.26);
+  bankGlowMat.vertexColors = true;
+  const bankUplight = new THREE.Mesh(createUplightGeometry(88, 28), bankGlowMat);
   bankUplight.position.set(0, 15, IS_SCALED_WORLD ? ws(-117) - ROAD.mainWidth * 0.5 - 12 : -133);
   mgr.scene.add(bankUplight);
 
@@ -397,7 +407,9 @@ export function initLandmarkNeonAndLighthouses(mgr) {
   const lhBeamGeo = new THREE.ConeGeometry(12.0, 135.0, 14, 1, true);
   lhBeamGeo.rotateX(-Math.PI / 2);
   lhBeamGeo.translate(0, 0, 67.5);
-  const lhMat = makeNeonHaloMat(0xfef08a, 0.34);
+  applyBeamFade(lhBeamGeo);
+  const lhMat = makeNeonHaloMat(0xfef08a, 0.42);
+  lhMat.vertexColors = true;
 
   for (const [lx, ly, lz, spd] of [
     [0, 34.2, ws(1552), 0.85],
@@ -599,14 +611,10 @@ export function updateCelestialAndSunShadow(mgr, dt, playerPos, controller) {
     mgr.hemiLight.intensity = s.hemiInt;
   }
 
-  if (mgr.scene && typeof mgr.scene.environmentIntensity === 'number') {
-    const sY = mgr._sunDir.y;
-    const envInt =
-      sY >= 0.12
-        ? THREE.MathUtils.lerp(0.38, 0.6, THREE.MathUtils.clamp((sY - 0.12) / 0.4, 0, 1))
-        : THREE.MathUtils.lerp(0.14, 0.38, THREE.MathUtils.clamp((sY + 0.16) / 0.28, 0, 1));
-    mgr.scene.environmentIntensity = Number(envInt.toFixed(3));
-  }
+  // Luz ambiente do céu: cheia no meio do dia, fraca de noite
+  LEGO_SHADER_GLOBALS.uLegoEnvScale.value = THREE.MathUtils.lerp(
+    ENV_SCALE_NIGHT, ENV_SCALE_DAY, THREE.MathUtils.smoothstep(sunY, -0.16, 0.5)
+  );
 
   if (mgr.sunLight) {
     mgr.sunLight.color.copy(s.dirColor);
@@ -702,8 +710,8 @@ export function updateCityEmissivesLampsAndLandmarks(mgr, dt, nf) {
   mgr.coneInstMesh.visible = lampsOn;
   mgr.poolInstMesh.visible = lampsOn;
   if (lampsOn) {
-    mgr.coneInstMat.opacity = lampRamp * 0.24;
-    mgr.poolInstMat.opacity = lampRamp * 0.36;
+    mgr.coneInstMat.opacity = lampRamp * 0.34;
+    mgr.poolInstMat.opacity = lampRamp * 0.5;
   }
 
   // Campinho da CDD (4 Refletores), Baile do Morro (3 Skytrackers giratórios) & Luzes Aeronáuticas no Topo!

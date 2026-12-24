@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyBeamFade } from '../atmosphere/LightBeamFade.js';
 import {
   getLegoMaterial,
   createLegoBrick,
@@ -161,16 +162,19 @@ export function initBaileFunkStageAndCrowd(mgr) {
   // D) 4 Feixes de Laser Coloridos Varrendo a Pista de Dança do Baile!
   const laserGeo = new THREE.ConeGeometry(3.2, 28.0, 10, 1, true);
   laserGeo.translate(0, -14.0, 0);
+  applyBeamFade(laserGeo);
   const laserHexes = [0x00f0ff, 0xff1e42, 0xfacc15, 0xa855f7];
   for (let l = 0; l < 4; l++) {
     const lMat = new THREE.MeshBasicMaterial({
       color: laserHexes[l],
+      vertexColors: true,
       transparent: true,
       opacity: 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       side: THREE.DoubleSide
     });
+    lMat.userData.isDynamicMaterial = true; // cor e opacidade próprias: não pode ser fundido com outros
     const lPivot = new THREE.Group();
     lPivot.position.set(paredaoFaceX + 0.5, yBase + 10.8, cz - 9.0 + l * 6.0);
     lPivot.rotation.z = 0.85;
@@ -540,7 +544,7 @@ export function updateBaileFunkStageAndCrowd(mgr, dt, t, playerPos, controller) 
     for (const ls of mgr.baileLaserPivots) {
       ls.pivot.rotation.x = Math.sin(t * 2.4 + ls.phase) * 0.55;
       ls.pivot.rotation.z = 0.75 + Math.cos(t * 1.9 + ls.phase) * 0.32;
-      ls.mat.opacity = 0.16 + nightFactor * 0.36;
+      ls.mat.opacity = 0.18 + nightFactor * 0.26;
     }
   }
 
