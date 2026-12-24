@@ -1,0 +1,56 @@
+/* =========================================================================
+   PAINEL CIDADE NA PAUSA (#city-subview) + PAINÉIS DE CORRIDA E PRIMEIROS PASSOS
+   Reaproveita abas, linhas e controles de settings-screen.css.
+   ========================================================================= */
+#city-subview.hidden { display: none !important; }
+
+#city-subview .option-row { min-height: 54px; }
+#city-subview .option-title { overflow: hidden; text-overflow: ellipsis; }
+
+#city-subview .option-action-wrap > button {
+  min-height: 34px;
+  font-size: 0.74rem;
+  color: #f8fafc;
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+#city-subview .option-action-wrap > button:hover { background: #e7e2d6; color: #04060a; }
+
+#city-subview .option-action-wrap > button:disabled {
+  color: #94a3b8;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: transparent;
+  cursor: default;
+}
+
+#city-subview .option-action-wrap > button.active:disabled {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+.city-panel-footer { border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 12px; }
+
+.city-panel-desc {
+  min-height: 2.9em;
+  font-family: var(--font-tactical);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #e2e8f0;
+}
+
+.city-panel-desc.is-notice { color: #facc15; }
+
+.city-panel-keyhints {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+/* Tela de seleção e mapa abertos escondem os painéis do topo */
+body.title-or-loading-active .objective-hud { display: none !important; }

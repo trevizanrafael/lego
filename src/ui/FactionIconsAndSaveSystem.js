@@ -3,6 +3,7 @@
  * SISTEMA DE SAVES EM 3 SLOTS (localStorage), CONFIGURAÇÕES E TRADUÇÃO BILÍNGUE (PT-BR / EN-US)
  */
 
+import { normalizeWorldProgress } from '../progression/WorldProgress.js';
 import { createDefaultCustomHeroState } from '../entities/CustomHeroSystem.js';
 import { createDefaultGarageSaveData } from '../world/StreetCustomGarage.js';
 import { getDefaultHybridOperatorKey } from '../entities/operators/OperatorCatalog.js';
@@ -114,9 +115,11 @@ export const UI_TEXTS = {
     pauseCtx: { region: 'Região', hero: 'Herói', faction: 'Facção', studs: 'Studs', bases: 'Bases', playTime: 'Tempo de jogo' },
     pauseStats: { goldenBricks: 'BLOCOS DOURADOS', territories: 'TERRITÓRIOS', playTime: 'DE JOGO' },
     pauseKillboard: { title: 'BAIXAS', total: 'TOTAL', police: 'POL', civilian: 'CIV', cv: 'CV', pcc: 'PCC', ares: 'ARES' },
+    engineFailedToast: 'Não deu para montar a cidade. Recarregue a página e tente de novo; se continuar, atualize o navegador e o driver de vídeo.',
+    touchOnlyToast: 'Este jogo precisa de teclado e mouse ou de um controle. Conecte um, ou abra no computador.',
     quitChoices: {
       title: 'SAIR PARA O MENU',
-      message: 'Deseja salvar seu progresso antes de voltar ao menu inicial?',
+      message: 'O jogo já salva sozinho a cada minuto. Quer salvar agora antes de voltar ao menu inicial?',
       saveAndQuit: 'SALVAR E SAIR',
       quitWithoutSave: 'SAIR SEM SALVAR',
       cancel: 'CANCELAR'
@@ -129,6 +132,7 @@ export const UI_TEXTS = {
     graphicsQualityLabel: 'QUALIDADE GRÁFICA',
     graphicsModes: { auto: 'AUTOMÁTICO', low: 'BAIXO', medium: 'MÉDIO', ultra: 'ULTRA' },
     fovLabel: 'CAMPO DE VISÃO',
+    brightnessLabel: 'BRILHO',
     fullscreenLabel: 'TELA CHEIA',
     timeOfDayLabel: 'HORÁRIO',
     timeModes: { auto: 'DINÂMICO', day: 'DIA', sunset: 'PÔR DO SOL', night: 'NOITE' },
@@ -164,6 +168,7 @@ export const UI_TEXTS = {
       musicVol: 'Controla o volume da trilha ambiente dos bairros e das estações de rádio.',
       sfxVol: 'Regula o volume de disparos, explosões, poderes e motores.',
       graphicsQuality: 'Equilibra alcance de visão, sombras e reflexos conforme o desempenho.',
+      brightness: 'Clareia ou escurece a imagem. Suba se a noite estiver escura demais no seu monitor.',
       fov: 'Define a abertura da câmera em terceira pessoa durante a exploração.',
       fullscreen: 'Alterna a exibição do jogo entre janela e tela cheia.',
       timeMode: 'Escolhe entre ciclo automático de dia e noite ou horário fixo.',
@@ -291,9 +296,11 @@ export const UI_TEXTS = {
     pauseCtx: { region: 'Region', hero: 'Hero', faction: 'Faction', studs: 'Studs', bases: 'Bases', playTime: 'Play time' },
     pauseStats: { goldenBricks: 'GOLD BRICKS', territories: 'TERRITORIES', playTime: 'PLAYED' },
     pauseKillboard: { title: 'KILLS', total: 'TOTAL', police: 'POL', civilian: 'CIV', cv: 'CV', pcc: 'PCC', ares: 'ARES' },
+    engineFailedToast: 'The city could not be loaded. Reload the page and try again; if it keeps failing, update your browser and graphics driver.',
+    touchOnlyToast: 'This game needs a keyboard and mouse or a gamepad. Connect one, or open it on a computer.',
     quitChoices: {
       title: 'QUIT TO MENU',
-      message: 'Save your progress before returning to the main menu?',
+      message: 'The game autosaves every minute. Save again before returning to the main menu?',
       saveAndQuit: 'SAVE & QUIT',
       quitWithoutSave: 'QUIT WITHOUT SAVING',
       cancel: 'CANCEL'
@@ -306,6 +313,7 @@ export const UI_TEXTS = {
     graphicsQualityLabel: 'GRAPHICS QUALITY',
     graphicsModes: { auto: 'AUTOMATIC', low: 'LOW', medium: 'MEDIUM', ultra: 'ULTRA' },
     fovLabel: 'FIELD OF VIEW',
+    brightnessLabel: 'BRIGHTNESS',
     fullscreenLabel: 'FULLSCREEN',
     timeOfDayLabel: 'TIME OF DAY',
     timeModes: { auto: 'DYNAMIC', day: 'DAY', sunset: 'SUNSET', night: 'NIGHT' },
@@ -341,6 +349,7 @@ export const UI_TEXTS = {
       musicVol: 'Controls the volume of district ambience and live radio stations.',
       sfxVol: 'Sets the volume of gunfire, explosions, powers, and engines.',
       graphicsQuality: 'Balances draw distance, shadows, and reflections for smooth performance.',
+      brightness: 'Lightens or darkens the image. Raise it if nights look too dark on your monitor.',
       fov: 'Sets the third-person camera field of view while exploring.',
       fullscreen: 'Switches the game display between windowed mode and fullscreen.',
       timeMode: 'Chooses between an automatic day-night cycle or a fixed time of day.',
@@ -490,7 +499,8 @@ export const DEFAULT_GAME_SETTINGS = {
   invertY: false,
   gamepadSensitivity: 1.0,
   gamepadAimAssist: true,
-  fov: 60
+  fov: 60,
+  brightness: 1.0
 };
 
 export function migrateSaveSlotToWorldScale(slot, targetScale = WORLD_SCALE) {
@@ -589,6 +599,7 @@ export function writeSaveSlot(slotIndex, data = {}) {
     unlockedExtras,
     conqueredTerritories: Array.isArray(data.conqueredTerritories) ? data.conqueredTerritories : [],
     goldenBricks: Number(data.goldenBricks ?? prev?.goldenBricks ?? 0),
+    worldProgress: normalizeWorldProgress(data.worldProgress ?? prev?.worldProgress),
     territoryMeta: data.territoryMeta && typeof data.territoryMeta === 'object'
       ? JSON.parse(JSON.stringify(data.territoryMeta))
       : prev?.territoryMeta && typeof prev.territoryMeta === 'object'
@@ -684,6 +695,8 @@ export function loadGameSettings() {
       : DEFAULT_GAME_SETTINGS.mouseSensitivity;
     const fov = Number(merged.fov);
     merged.fov = Number.isFinite(fov) ? Math.min(85, Math.max(50, fov)) : DEFAULT_GAME_SETTINGS.fov;
+    const bright = Number(merged.brightness);
+    merged.brightness = Number.isFinite(bright) ? Math.min(1.6, Math.max(0.7, bright)) : DEFAULT_GAME_SETTINGS.brightness;
     merged.invertY = Boolean(merged.invertY);
     const padSens = Number(merged.gamepadSensitivity);
     merged.gamepadSensitivity = Number.isFinite(padSens) ? Math.min(2.5, Math.max(0.2, padSens)) : DEFAULT_GAME_SETTINGS.gamepadSensitivity;

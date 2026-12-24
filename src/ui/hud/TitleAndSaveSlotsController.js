@@ -9,6 +9,7 @@ import {
 } from '../FactionIconsAndSaveSystem.js';
 import { getDefaultHybridOperatorKey, getOperatorSpec, resolveCombatantSheet } from '../../entities/operators/OperatorCatalog.js';
 import { migrateSaveSlotRoster, resolveFactionSwitchRoster } from '../../progression/RosterAndUnlocks.js';
+import { captureSafePlayerSpot } from './AutosaveController.js';
 import { definePrototypeMethods } from './HudConstantsAndPortraits.js';
 import { installConfirmDialog, playMenuConfirmSound, playMenuBackSound } from './ConfirmDialog.js';
 
@@ -82,8 +83,11 @@ function saveCurrentProgressWithKills() {
     this.currentHeroKey ||
     this._lastController?.minifigure?.currentHeroKey ||
     getDefaultHybridOperatorKey(validFaction);
+  const playerPos = captureSafePlayerSpot(this._lastController);
   return writeSaveSlot(this.activeSaveSlot || 0, {
+    ...(playerPos ? { playerPos } : {}),
     goldenBricks: this.goldenBricks || 0,
+    worldProgress: this.exportWorldProgress?.(),
     faction: validFaction,
     studs: this.totalStuds || 0,
     operatorKey: activeCharKey,
@@ -194,14 +198,7 @@ export function installTitleAndSaveSlotsController(LegoHud) {
         playMenuConfirmSound();
         try { window.close?.(); } catch (_) { /* tab close blocked */ }
         const t = UI_TEXTS[this.settings?.language || 'pt-BR'] || UI_TEXTS['pt-BR'];
-        const toastEl = this.titleQuitToastEl || byId('title-quit-toast');
-        if (toastEl) {
-          toastEl.textContent = t.quitToast;
-          toastEl.classList.remove('hidden');
-          if (this._quitToastTimer) clearTimeout(this._quitToastTimer);
-          this._quitToastTimer = setTimeout(() => { toastEl.classList.add('hidden'); this._quitToastTimer = null; }, 4500);
-          this._quitToastTimer?.unref?.();
-        }
+        this._showTitleToast(t.quitToast, 4500);
       });
       byId('btn-slots-back')?.addEventListener('click', () => { playMenuBackSound(); this._setTitleSubPanel('main'); });
       byId('btn-credits-back')?.addEventListener('click', () => { playMenuBackSound(); this._setTitleSubPanel('main'); });
@@ -210,6 +207,24 @@ export function installTitleAndSaveSlotsController(LegoHud) {
         if (this.isTitleScreenActive) this._setTitleSubPanel('slots');
         else this._cancelIngameFactionSwitch();
       });
+    },
+
+    _showTitleToast(message, durationMs = 12000) {
+      const toastEl = this.titleQuitToastEl || byId('title-quit-toast');
+      if (!toastEl || !message) return;
+      toastEl.textContent = message;
+      toastEl.classList.remove('hidden');
+      if (this._quitToastTimer) clearTimeout(this._quitToastTimer);
+      this._quitToastTimer = setTimeout(() => { toastEl.classList.add('hidden'); this._quitToastTimer = null; }, durationMs);
+      this._quitToastTimer?.unref?.();
+    },
+
+    /** Celular/tablet sem mouse: avisa logo no título em vez de deixar a pessoa presa sem controles. */
+    _warnTouchOnlyDevice() {
+      const mq = typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia.bind(window) : null;
+      if (!mq || !mq('(pointer: coarse)')?.matches || mq('(any-pointer: fine)')?.matches) return;
+      const t = UI_TEXTS[this.settings?.language || 'pt-BR'] || UI_TEXTS['pt-BR'];
+      this._showTitleToast(t.touchOnlyToast, 20000);
     },
 
     _setTitleSubPanel(panelName = 'main') {
@@ -361,6 +376,8 @@ export function installTitleAndSaveSlotsController(LegoHud) {
         setActiveAircraftSaveData(defaultAircraft);
         syncOp09CatalogSlot();
         this.tiktokRadio?.importSaveState(null);
+        // Jogo novo apaga o slot antes: `writeSaveSlot` herda do save anterior tudo que não for informado.
+        deleteSaveSlot(this.activeSaveSlot);
         const slotData = writeSaveSlot(this.activeSaveSlot, {
           faction: chosenFaction,
           studs: 0,
@@ -476,11 +493,13 @@ export function installTitleAndSaveSlotsController(LegoHud) {
           this.totalStuds = Number(slotData?.studs || 0);
           this.displayedStuds = this.totalStuds;
           if (this.studCountEl) this.studCountEl.textContent = this.totalStuds.toLocaleString(lang);
+          this.placePlayerForSession?.(slotData, isNewOrSwitch);
           this.setPlayerFaction(chosenFaction, true, Array.isArray(slotData?.conqueredTerritories) ? slotData.conqueredTerritories : []);
           this._lastController?.switchToHero?.(migrated.operatorKey, true);
           if (migrated.operatorKey === 'op09') this.syncOp09UI();
           this.onApplyTerritoryMeta?.(slotData?.territoryMeta || null);
           this.goldenBricks = Number(slotData?.goldenBricks || 0);
+          this.applyWorldProgress?.(slotData?.worldProgress || null);
           this._lastController?.world?.livingCity?.wantedSystem?.clearWanted?.('reset');
           const lc = this._lastController?.world?.livingCity;
           if (lc?.syncPlayerCharacterStats) {
@@ -515,7 +534,8 @@ export function installTitleAndSaveSlotsController(LegoHud) {
           this.isTitleScreenActive = true;
           this.loadingScreenEl?.classList.add('hidden');
           this.titleOverlayEl?.classList.remove('hidden');
-          return this._setTitleSubPanel('main');
+          this._setTitleSubPanel('main');
+          return this._showTitleToast(t.engineFailedToast);
         }
         const runStep = (idx) => { steps[idx](); if (idx + 1 < steps.length) nextFrame(() => runStep(idx + 1)); };
         runStep(0);

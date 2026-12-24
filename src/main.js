@@ -1,11 +1,12 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { Minifigure } from './entities/Minifigure.js';
 import { getDefaultHybridOperatorKey } from './entities/operators/OperatorCatalog.js';
+import { OpenWorldActivities } from './world/OpenWorldActivities.js';
 import { TestBlockWorld } from './world/TestBlockWorld.js';
 import { DestructibleManager } from './world/DestructibleManager.js';
 import { ThirdPersonController } from './controls/ThirdPersonController.js';
 import { LegoHud } from './ui/LegoHud.js';
+import { createOvercastEnvironmentScene } from './graphics/OvercastEnvironment.js';
 import { GraphicsPipeline } from './graphics/GraphicsPipeline.js';
 import { consolidateSceneMaterials } from './graphics/MaterialRegistry.js';
 import { prewarmAllRuntimeShaders } from './graphics/ShaderWarmupRig.js';
@@ -70,6 +71,9 @@ class LegoCityGame {
       if (this.graphicsPipeline) {
         this.graphicsPipeline.setPreset(quality);
       }
+    };
+    this.hud.onChangeBrightness = (value) => {
+      this.graphicsPipeline?.setBrightness?.(value);
     };
     this.hud.onChangeKillEffect = (enabled) => {
       this.graphicsPipeline?.setKillEffectEnabled?.(enabled);
@@ -182,10 +186,9 @@ class LegoCityGame {
     // Gera iluminação ambiente PBR e libera imediatamente os FBOs temporários da VRAM!
     try {
       const pmremGenerator = new THREE.PMREMGenerator(this.renderer);
-      const roomEnv = new RoomEnvironment();
-      this.scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-      this.scene.environmentIntensity = 0.24;
-      roomEnv.dispose();
+      const skyEnv = createOvercastEnvironmentScene();
+      this.scene.environment = pmremGenerator.fromScene(skyEnv, 0.02).texture;
+      skyEnv.dispose();
       pmremGenerator.dispose();
     } catch (envErr) {
       console.warn('[PMREM Fallback]', envErr);
@@ -218,6 +221,9 @@ class LegoCityGame {
     this.hud._lastController = this.controller;
     this.gamepad.controller = this.controller;
     this.controller.gamepad = this.gamepad;
+    this.openWorld = new OpenWorldActivities({
+      world: this.world, scene: this.scene, destructibles: this.destructibles, hud: this.hud
+    });
     consolidateSceneMaterials(this.scene, this.world);
     const initialQuality =
       this._pendingGraphicsQuality || this.hud?.settings?.graphicsQuality || 'auto';
@@ -228,6 +234,7 @@ class LegoCityGame {
       this.world,
       initialQuality
     );
+    this.graphicsPipeline.setBrightness?.(this.hud?.settings?.brightness ?? 1);
     this.graphicsPipeline.setKillEffectEnabled?.(this.hud?.settings?.killEffect !== false);
     this.hitchProfiler = new HitchProfiler(this.renderer);
     this.perfOverlay = new PerfOverlay(this.renderer);
@@ -477,6 +484,7 @@ class LegoCityGame {
       this.destructibles.update(dt, pos, this._camFwd);
       const tDest1 = performance.now();
       this.world.update(dt, pos, this.controller);
+      this.openWorld.update(dt, pos, this.controller);
       this.collisionDebugOverlay?.update(dt, this.world, pos, this.controller);
       if (this.perfOverlay) {
         const lcPerf = this.world?.livingCity?._perfTimings;

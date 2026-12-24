@@ -53,6 +53,10 @@ export class FactionWarSystem {
     this.activeZoneId = null;
     this.activeMode = 'PEACEFUL_CITY'; // 'PEACEFUL_CITY' | 'ALLY_HQ' | 'INVASION_1V1'
     this.isInvasionActive = false;
+    /** Ritmo da guerra escolhido no painel da cidade: 'peace' | 'normal' | 'war' */
+    this.cityActivity = 'normal';
+    /** Confronto de rua ou invasão de mechas em andamento (CityWarEvent), ligado pelo mundo aberto */
+    this.cityEvent = null;
 
     this.combatNpcs = livingCity.combatNpcs;
     this.npcProjectiles = livingCity.npcProjectiles;

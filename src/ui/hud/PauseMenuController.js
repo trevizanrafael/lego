@@ -19,6 +19,7 @@ const BLADE_SPECS = [
   ['btn-pause-resume', ['tactical-btn', 'pause-blade-btn', 'pause-main-btn'], 'CONTINUAR'],
   ['btn-pause-map', ['tactical-btn', 'pause-blade-btn'], 'MAPA'],
   ['btn-pause-heroes', ['tactical-btn', 'pause-blade-btn'], 'PERSONAGENS'],
+  ['btn-pause-city', ['tactical-btn', 'pause-blade-btn'], 'CIDADE'],
   ['btn-pause-open-settings', ['tactical-btn', 'pause-blade-btn'], 'CONFIGURAÇÕES'],
   ['btn-pause-save', ['tactical-btn', 'pause-blade-btn'], 'SALVAR JOGO'],
   ['btn-pause-switch-faction', ['tactical-btn', 'pause-blade-btn'], 'TROCAR FACÇÃO'],
@@ -177,6 +178,7 @@ export function installPauseMenuController(LegoHud) {
       });
       byId('btn-pause-heroes')?.addEventListener?.('click', openCharacterStore);
       this.pauseHeroCardEl?.addEventListener?.('click', () => { playMenuConfirmSound(); openCharacterStore(); });
+      byId('btn-pause-city')?.addEventListener?.('click', () => this.openCitySubview?.());
       byId('btn-pause-open-settings')?.addEventListener?.('click', () => {
         this._pauseReturnBladeId = 'btn-pause-open-settings';
         this.openSettingsSubview?.(this._activeSettingsTab || 'audio');
@@ -412,6 +414,7 @@ export function installPauseMenuController(LegoHud) {
       for (const [id, val] of [
         ['btn-pause-resume', t.resumeBtn || (isEn ? 'RESUME' : 'CONTINUAR')], ['btn-pause-map', t.mapBtn || (isEn ? 'MAP' : 'MAPA')],
         ['btn-pause-heroes', t.heroesBtn || (isEn ? 'CHARACTERS' : 'PERSONAGENS')], ['btn-pause-open-settings', t.settingsBtn || (isEn ? 'SETTINGS' : 'CONFIGURAÇÕES')],
+        ['btn-pause-city', t.cityBtn || (isEn ? 'CITY' : 'CIDADE')],
         ['btn-pause-save', t.saveNowBtn || (isEn ? 'SAVE GAME' : 'SALVAR JOGO')], ['btn-pause-switch-faction', t.switchFactionBtn || (isEn ? 'CHANGE FACTION' : 'TROCAR FACÇÃO')],
         ['btn-pause-save-quit', t.saveQuitBtn || (isEn ? 'QUIT TO MENU' : 'SAIR PARA O MENU')],
         ['lbl-pause-stat-bricks', t.pauseStats?.goldenBricks || (isEn ? 'GOLDEN BRICKS' : 'BLOCOS DOURADOS')],
@@ -437,6 +440,7 @@ export function installPauseMenuController(LegoHud) {
     openPauseMainView(focusBladeId = null) {
       this.settingsSubviewEl?.classList?.add('hidden');
       this.charactersSubviewEl?.classList?.add('hidden');
+      this.citySubviewEl?.classList?.add('hidden');
       this.pauseMainViewEl?.classList?.remove('hidden');
       this.pauseIngameActionsEl?.classList?.remove('hidden');
       this._updatePauseContextPanel();

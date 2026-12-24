@@ -341,7 +341,8 @@ export const DEBRIS_AND_STUD_MAGNET_METHODS = {
         if (dist <= this.collectRadius) {
           soundFX.playStudCollect(s.value);
           if (this.hud) {
-            this.hud.addStuds(s.value, s.tier);
+            if (this.hud.collectStuds) this.hud.collectStuds(s.value, s.tier);
+            else this.hud.addStuds(s.value, s.tier);
           }
           this.scene.remove(s.mesh);
           disposeTransientObject3D(s.mesh);
@@ -410,7 +411,8 @@ export const DEBRIS_AND_STUD_MAGNET_METHODS = {
           this._writeAmbientStudMatrix(s, true);
           soundFX.playStudCollect(s.value);
           if (this.hud) {
-            this.hud.addStuds(s.value, s.tier);
+            if (this.hud.collectStuds) this.hud.collectStuds(s.value, s.tier);
+            else this.hud.addStuds(s.value, s.tier);
           }
           continue;
         }

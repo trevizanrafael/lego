@@ -1,0 +1,65 @@
+/** Textos do painel CIDADE (pausa). */
+export const CITY_PANEL_TEXTS = {
+  'pt-BR': {
+    title: 'CIDADE', back: 'VOLTAR',
+    tabs: { city: 'CONTROLE', upgrades: 'MELHORIAS', progress: 'PROGRESSO' },
+    time: 'HORA DO DIA',
+    timeDesc: 'Deixe o relógio correr ou trave a cidade no horário que você preferir.',
+    activity: 'RITMO DA GUERRA',
+    activityLevels: { peace: 'PAZ', normal: 'NORMAL', war: 'GUERRA TOTAL' },
+    activityDesc: {
+      peace: 'Sem confronto na rua nem contra-ataque, e território rival não começa invasão.',
+      normal: 'Confrontos de vez em quando. Território rival começa invasão quando você entra.',
+      war: 'Confronto na rua a cada dois minutos e contra-ataques três vezes mais rápidos.'
+    },
+    clash: 'CONFRONTO DE FACÇÕES', clashDesc: 'Chama um grupo rival para a rua onde você está. Prêmio em studs.',
+    mecha: 'INVASÃO DE MECHAS', mechaDesc: 'Três ondas da A.R.E.S. com o Mecha Gigante no fim. Vale um Bloco Dourado.',
+    heist: 'ASSALTO AO SUPER BANCO', heistDesc: 'O assalto começa quando você entra no banco. Marque o caminho no mapa.',
+    call: 'CHAMAR AGORA', mark: 'MARCAR NO MAPA', marked: 'MARCADO NO MAPA',
+    cantHere: 'AQUI NÃO DÁ: VÁ PARA UMA RUA ABERTA, FORA DE TERRITÓRIO E SEM OUTRO EVENTO',
+    guide: 'PRIMEIROS PASSOS', guideDesc: 'O passo a passo que aparece no topo da tela em jogo novo.',
+    guideSkip: 'PULAR', guideRestart: 'REFAZER', guideSkipped: 'PRIMEIROS PASSOS DESLIGADOS', guideRestarted: 'PRIMEIROS PASSOS LIGADOS',
+    studsLine: (v) => `STUDS x${v}`, studsDesc: (v) => `Cada stud recolhido na rua vale ${v} vezes mais.`,
+    magnetLine: (n) => `ÍMÃ DE STUDS ${'I'.repeat(n)}`, magnetDesc: (m) => `Puxa studs a até ${m} metros de você.`,
+    owned: 'COMPRADO', buy: (p) => `COMPRAR POR ${p}`, needStuds: (n) => `FALTAM ${n} STUDS`,
+    needBricks: (n) => `EXIGE ${n} BLOCOS DOURADOS`, needPrevious: 'COMPRE O ANTERIOR', bought: 'MELHORIA COMPRADA',
+    bricks: 'BLOCOS DOURADOS ENCONTRADOS',
+    bricksDesc: 'Estão nas ruas, nos terraços, em cofres, paredes rachadas, corridas e eventos. O mapa mostra os das ruas e terraços.',
+    nearest: 'MARCAR O MAIS PERTO', allFound: 'TODOS ENCONTRADOS',
+    raceDesc: (g, s, b) => `Ouro ${g} · Prata ${s} · Bronze ${b}. A primeira chegada vale um Bloco Dourado.`,
+    noTime: 'SEM TEMPO', medal: { gold: 'OURO', silver: 'PRATA', bronze: 'BRONZE' },
+    territories: 'TERRITÓRIOS CONQUISTADOS', territoriesDesc: 'Capture os três postos e derrube o chefe de cada facção rival.',
+    keyhints: [['Q/E', 'Aba'], ['↑↓', 'Navegar'], ['←→', 'Ajustar'], ['ENTER', 'Selecionar'], ['ESC', 'Voltar']]
+  },
+  'en-US': {
+    title: 'CITY', back: 'BACK',
+    tabs: { city: 'CONTROL', upgrades: 'UPGRADES', progress: 'PROGRESS' },
+    time: 'TIME OF DAY',
+    timeDesc: 'Let the clock run or lock the city at the time you like best.',
+    activity: 'WAR LEVEL',
+    activityLevels: { peace: 'PEACE', normal: 'NORMAL', war: 'ALL-OUT WAR' },
+    activityDesc: {
+      peace: 'No street fights or counter-attacks, and rival territory does not start an invasion.',
+      normal: 'Street fights now and then. Walking into rival territory starts an invasion.',
+      war: 'A street fight every two minutes and counter-attacks three times faster.'
+    },
+    clash: 'FACTION STREET FIGHT', clashDesc: 'Calls a rival crew to the street you are on. Pays studs.',
+    mecha: 'MECHA INVASION', mechaDesc: 'Three A.R.E.S. waves with the Giant Mecha last. Worth a Gold Brick.',
+    heist: 'SUPER BANK HEIST', heistDesc: 'The heist starts when you walk into the bank. Mark the way on the map.',
+    call: 'CALL NOW', mark: 'MARK ON MAP', marked: 'MARKED ON MAP',
+    cantHere: 'NOT HERE: GO TO AN OPEN STREET, OUTSIDE TERRITORIES AND WITH NO OTHER EVENT',
+    guide: 'FIRST STEPS', guideDesc: 'The step-by-step shown at the top of the screen in a new game.',
+    guideSkip: 'SKIP', guideRestart: 'START OVER', guideSkipped: 'FIRST STEPS OFF', guideRestarted: 'FIRST STEPS ON',
+    studsLine: (v) => `STUDS x${v}`, studsDesc: (v) => `Every stud you pick up on the street is worth ${v} times more.`,
+    magnetLine: (n) => `STUD MAGNET ${'I'.repeat(n)}`, magnetDesc: (m) => `Pulls studs from up to ${m} meters away.`,
+    owned: 'OWNED', buy: (p) => `BUY FOR ${p}`, needStuds: (n) => `${n} STUDS SHORT`,
+    needBricks: (n) => `NEEDS ${n} GOLD BRICKS`, needPrevious: 'BUY THE PREVIOUS ONE', bought: 'UPGRADE BOUGHT',
+    bricks: 'GOLD BRICKS FOUND',
+    bricksDesc: 'They are on streets, rooftops, in vaults, cracked walls, races and events. The map shows the street and rooftop ones.',
+    nearest: 'MARK THE NEAREST', allFound: 'ALL FOUND',
+    raceDesc: (g, s, b) => `Gold ${g} · Silver ${s} · Bronze ${b}. Your first finish earns a Gold Brick.`,
+    noTime: 'NO TIME YET', medal: { gold: 'GOLD', silver: 'SILVER', bronze: 'BRONZE' },
+    territories: 'TERRITORIES TAKEN', territoriesDesc: 'Capture the three posts and beat the boss of each rival faction.',
+    keyhints: [['Q/E', 'Tab'], ['↑↓', 'Navigate'], ['←→', 'Adjust'], ['ENTER', 'Select'], ['ESC', 'Back']]
+  }
+};

@@ -8,8 +8,9 @@
 const SEGMENTS = 20;
 
 export class ObjectiveHud {
-  constructor(doc = globalThis.document) {
+  constructor(doc = globalThis.document, rootId = 'objective-hud') {
     this.doc = doc;
+    this.rootId = rootId;
     this.visible = false;
     this.root = null;
     this._lastSegLit = -1;
@@ -23,7 +24,7 @@ export class ObjectiveHud {
     if (!doc || typeof doc.createElement !== 'function') return;
 
     const root = doc.createElement('div');
-    root.id = 'objective-hud';
+    root.id = this.rootId;
     root.className = 'objective-hud hidden';
 
     const head = doc.createElement('div');

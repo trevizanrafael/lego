@@ -26,6 +26,7 @@ export const controllerInputAndEventsMethods = {
         this.hud?._lastPauseToggleTime !== undefined &&
         nowMs - this.hud._lastPauseToggleTime < 250;
       if (this.isPointerLocked) {
+        this._skipNextLockedMouseMove = true;
         this.hasEnteredGame = true;
       } else if (
         !recentPauseToggle &&
@@ -74,6 +75,7 @@ export const controllerInputAndEventsMethods = {
         return;
       }
       if (!this.isPointerLocked && !this.isDraggingMouse) return;
+      if (!this._acceptMouseLook(e.movementX, e.movementY)) return;
       const sensMult = THREE.MathUtils.clamp(Number(this.hud?.settings?.mouseSensitivity ?? 1.0), 0.2, 2.5);
       const aimSensScale = this.operatorWeapons?.getAimSensitivityScale?.() ?? 1.0;
       const sensitivity = 0.0032 * sensMult * aimSensScale;
@@ -225,6 +227,18 @@ export const controllerInputAndEventsMethods = {
       this.minifigure.titaJumpChargeRatio = 0;
     }
     this.destructibles?.updateSolarBeam?.(false);
+  },
+
+  /**
+   * Navegadores mandam um salto falso de mouse logo após travar o cursor (e às vezes ao voltar o foco).
+   * Sem este filtro a câmera nascia olhando para o céu.
+   */
+  _acceptMouseLook(movementX, movementY) {
+    if (this._skipNextLockedMouseMove) {
+      this._skipNextLockedMouseMove = false;
+      if (Math.hypot(movementX || 0, movementY || 0) > 24) return false;
+    }
+    return true;
   },
 
   relockPointer() {

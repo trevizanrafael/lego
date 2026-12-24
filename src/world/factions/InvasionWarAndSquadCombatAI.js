@@ -683,6 +683,7 @@ export const invasionSquadCombatMethods = {
         }
         return;
       }
+      if (this.cityEvent?.isEngaged) { this.cityEvent.onPlayerDown(); return; }
       if (this.activeMode === 'COUNTER_ATTACK' && this.counterAttack.isActive) { this.counterAttack._lose('VOCÊ CAIU DEFENDENDO A BANDEIRA'); return; }
       this._failInvasion(zoneState || this.territories[this.activeZoneId], 'VOCÊ CAIU!', 'RECUO TÁTICO PARA O PORTÃO // OS POSTOS VOLTARAM AO DONO');
     }
