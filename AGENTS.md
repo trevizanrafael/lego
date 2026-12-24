@@ -137,6 +137,7 @@ Sempre adicione ou edite funcionalidades diretamente no submódulo específico d
   * `metro/` — Linha circular, estações subterrâneas/elevadas, trens e embarque.
   * `vehicles/` & `garages/` — Catálogo e malhas da frota terrestre/naval/aérea + oficinas `street-customs/` e `aircraft-customs/`.
   * `destructibles/` — Registro/culling com histerese, dano/explosões em cadeia, estilhaços/studs, balística e VFX de cada herói.
+  * `open-world/` & `events/` — Blocos Dourados, corridas de anéis, guia Primeiros Passos e confrontos na rua, orquestrados por `OpenWorldActivities.js`. O progresso salvo fica em `src/progression/WorldProgress.js`.
   * `living-city/`, `factions/`, `police/`, `atmosphere/`, `attractions/` — Trânsito/pedestres instanciados, guerra territorial 1x1, perseguição policial 0★–5★, ciclo dia/noite e Baile/Parque de Diversões.
 * **Materiais, Áudio, UI & Estilos (`src/materials/modules/`, `src/audio/`, `src/ui/`, `styles/`):**
   * `src/materials/modules/` — Paleta PBR sombria, shaders de água/superfície e texturas procedurais de rostos/torsos.
