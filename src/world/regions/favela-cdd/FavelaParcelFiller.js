@@ -1,3 +1,4 @@
+import { createRoadRectGridIndex } from '../../core/RoadRectGridIndex.js';
 import { ws, wsP } from '../../core/WorldLayoutScale.js';
 import { createObb2D, localToWorldXZ, obbIntersectsObb2D, obbIntersectsRect2D } from '../../buildings/LotGeometry2D.js';
 import { getFavelaEastBorderX, getFavelaElevation } from './FavelaElevationAndBatcher.js';
@@ -162,12 +163,17 @@ export function buildOrganicFavelaParcelFabric(world, batcher) {
   const favelaGroundRoads = (world?.mapRoads || []).filter(
     (rd) => !rd.isElevated && !rd.isBridge && rd.x - rd.w * 0.5 <= ws(-490)
   );
+  const groundRoadIndex = createRoadRectGridIndex(favelaGroundRoads);
 
   const isClearOfGroundRoads = (obb, anchorW = obb.w) => {
     const uMinX = obb.cx - anchorW * 0.5 - 2.2, uMaxX = obb.cx + anchorW * 0.5 + 2.2;
     const uMinZ = obb.cz - obb.d * 0.5 - 2.2, uMaxZ = obb.cz + obb.d * 0.5 + 2.2;
-    for (let i = 0; i < favelaGroundRoads.length; i++) {
-      const rd = favelaGroundRoads[i];
+    const nearRoads = groundRoadIndex.query(
+      Math.min(uMinX, obb.minX - 2.2), Math.max(uMaxX, obb.maxX + 2.2),
+      Math.min(uMinZ, obb.minZ - 2.2), Math.max(uMaxZ, obb.maxZ + 2.2)
+    );
+    for (let i = 0; i < nearRoads.length; i++) {
+      const rd = nearRoads[i];
       const rMinX = rd.x - rd.w * 0.5, rMaxX = rd.x + rd.w * 0.5;
       const rMinZ = rd.z - rd.d * 0.5, rMaxZ = rd.z + rd.d * 0.5;
       if (uMaxX > rMinX && uMinX < rMaxX && uMaxZ > rMinZ && uMinZ < rMaxZ) return false;

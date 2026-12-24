@@ -18,6 +18,7 @@ import {
   onCrossRoad,
   findPortalColumns
 } from '../StreetPortalPlanner.js';
+import { createRoadRectGridIndex } from '../core/RoadRectGridIndex.js';
 import { IS_SCALED_WORLD } from '../core/WorldLayoutScale.js';
 
 export const SUPPORT_CONFIG = {
@@ -56,6 +57,7 @@ export function planElevatedSupports(spline, roads, opts = {}) {
   const getGroundY = opts.getGroundY || (() => 0);
   const isSidewalk = opts.isSidewalk || (() => false);
   const isBuildingAt = opts.isBuildingAt || (() => false);
+  const roadIndex = createRoadRectGridIndex(roads);
   const pos = new THREE.Vector3();
   const tan = new THREE.Vector3();
   const tanA = new THREE.Vector3();
@@ -84,8 +86,7 @@ export function planElevatedSupports(spline, roads, opts = {}) {
     const z = pos.z;
     const reach = cfg.maxScan + cfg.sidewalkSlide + cfg.colHalf + cfg.roadMargin + 6;
     const nearRoads = [];
-    for (let i = 0; i < roads.length; i++) {
-      const r = roads[i];
+    for (const r of roadIndex.query(x - reach, x + reach, z - reach, z + reach)) {
       if (Math.abs(x - r.x) <= r.w * 0.5 + reach && Math.abs(z - r.z) <= r.d * 0.5 + reach) {
         nearRoads.push(r);
       }

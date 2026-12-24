@@ -26,6 +26,7 @@ import { buildMetroSystem } from './MetroSystemBuilder.js';
 import { LivingCityManager } from './LivingCityManager.js';
 import { DayNightAtmosphereManager } from './DayNightAtmosphereManager.js';
 import { InteractiveAttractionsManager } from './InteractiveAttractionsAndEmotes.js';
+import { compactStaticGeometryMemory } from './core/GeometryMemoryCompactor.js';
 import { worldSpatialColliderMethods } from './core/WorldSpatialColliderGrid.js';
 import { worldBatchingAndFreezeMethods } from './core/WorldBatchingAndFreeze.js';
 import { worldElevationAndWaterMethods } from './core/WorldElevationAndWaterQueries.js';
@@ -131,6 +132,7 @@ export class TestBlockWorld {
     this._subRegions = this._createStaticSubRegions();
     this.materialConsolidation = consolidateSceneMaterials(this.scene, this);
     this._freezeStaticSceneGraph(staticPhaseChildren);
+    this.geometryMemory = compactStaticGeometryMemory(this.scene);
   }
 
   update(dt, playerPos = null, controller = null) {

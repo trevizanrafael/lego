@@ -322,6 +322,8 @@ export function setupTestEnvironment(opts = {}) {
 }
 
 export function resetTestListeners() {
+  // Cada cidade ocupa centenas de MB fora do heap: libera a anterior antes de montar outra (node --expose-gc)
+  globalThis.gc?.();
   globalThis.__resetTestListeners?.();
 }
 
