@@ -4,20 +4,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" href="data:," />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#090a0d" />
+  <meta name="description" content="Mundo aberto 3D no navegador: escolha sua facção, domine territórios, assalte o Super Banco e pilote de tudo pela ilha." />
   <title>LEGO: Cidade de Deus — Mundo Aberto 3D</title>
   <!-- Fontes Oficiais da IDV Tática Urbana: Teko, Chakra Petch e JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=JetBrains+Mono:wght@700;800&family=Teko:wght@600;700&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="./style.css?v=20261124g1" />
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css" />
+  <link rel="stylesheet" href="./style.css?v=20261224a" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
       }
     }
   </script>
@@ -438,7 +437,7 @@
         <div id="pause-bg-crest" class="pause-bg-crest"></div>
       </div>
 
-      <!-- VIEW 1: Pausa Principal em Partida (7 Lâminas Angulares + Card do Herói) -->
+      <!-- VIEW 1: Pausa Principal em Partida (8 Lâminas Angulares + Card do Herói) -->
       <div id="pause-main-view" class="pause-shell pause-main-view">
         <header id="pause-top-bar" class="pause-top-bar">
           <div class="pause-studs-display">
@@ -457,14 +456,16 @@
               style="--blade-idx: 1">MAPA</button>
             <button type="button" id="btn-pause-heroes" class="tactical-btn pause-blade-btn"
               style="--blade-idx: 2">PERSONAGENS</button>
+            <button type="button" id="btn-pause-city" class="tactical-btn pause-blade-btn"
+              style="--blade-idx: 3">CIDADE</button>
             <button type="button" id="btn-pause-open-settings" class="tactical-btn pause-blade-btn"
-              style="--blade-idx: 3">CONFIGURAÇÕES</button>
-            <button type="button" id="btn-pause-save" class="tactical-btn pause-blade-btn" style="--blade-idx: 4">SALVAR
+              style="--blade-idx: 4">CONFIGURAÇÕES</button>
+            <button type="button" id="btn-pause-save" class="tactical-btn pause-blade-btn" style="--blade-idx: 5">SALVAR
               JOGO</button>
             <button type="button" id="btn-pause-switch-faction" class="tactical-btn pause-blade-btn"
-              style="--blade-idx: 5">TROCAR FACÇÃO</button>
+              style="--blade-idx: 6">TROCAR FACÇÃO</button>
             <button type="button" id="btn-pause-save-quit"
-              class="tactical-btn pause-blade-btn pause-blade-danger danger-btn" style="--blade-idx: 6">SAIR PARA O
+              class="tactical-btn pause-blade-btn pause-blade-danger danger-btn" style="--blade-idx: 7">SAIR PARA O
               MENU</button>
           </nav>
 
@@ -566,6 +567,13 @@
                 <span id="val-graphics-quality" class="stepper-value" data-stepper="graphicsQuality">AUTOMÁTICO</span>
                 <button type="button" class="stepper-arrow stepper-next" data-stepper="graphicsQuality"
                   data-dir="1">▸</button>
+              </div>
+            </div>
+            <div class="option-row" data-desc-key="brightness">
+              <span id="lbl-brightness" class="option-title">BRILHO</span>
+              <div class="option-slider-wrap">
+                <input id="slider-brightness" type="range" min="70" max="160" step="5" value="100" class="tactical-slider" />
+                <span id="val-brightness" class="option-val">100%</span>
               </div>
             </div>
             <div class="option-row" data-desc-key="fov">
@@ -1049,7 +1057,7 @@
 
           <div id="gta6-wheel-track-title" class="gta6-wheel-track-title">SINTONIZE UMA ESTAÇÃO AO REDOR</div>
           <div id="gta6-wheel-track-artist" class="gta6-wheel-track-artist">Gerencie suas rádios em
-            localhost:5173/configs</div>
+            /configs</div>
 
           <div class="gta6-wheel-live-bar">
             <div id="gta6-wheel-live-fill" class="gta6-wheel-live-fill"></div>
@@ -1058,7 +1066,7 @@
         </div>
 
         <div class="gta6-wheel-footer-hint">
-          <b>[ARRASTE O MOUSE]</b> SINTONIZAR • <b>[ / ]</b> TROCAR ESTAÇÃO • PAINEL: <b>localhost:5173/configs</b>
+          <b>[ARRASTE O MOUSE]</b> SINTONIZAR • <b>[ / ]</b> TROCAR ESTAÇÃO • PAINEL: <b>/configs</b>
         </div>
       </div>
     </div>
@@ -1136,7 +1144,7 @@
     <div class="aircraft-studio-orbit-hint">ARRASTE PARA GIRAR CÂMERA ORBITAL • SCROLL ZOOM</div>
   </div>
 
-  <script type="module" src="./src/main.js?v=20261124g1"></script>
+  <script type="module" src="./src/main.js?v=20261224a"></script>
 </body>
 
 </html>
