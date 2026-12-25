@@ -4,6 +4,28 @@ Um jogo **Sandbox de Mundo Aberto 3D estilo LEGO** construído em **Three.js (We
 
 ---
 
+## ▶️ Como Rodar
+
+Precisa do [Node.js](https://nodejs.org) 18 ou mais novo. O jogo funciona **sem internet**: Three.js e fontes já vêm no repositório.
+
+```bash
+npm start
+```
+
+Abre em `http://localhost:5173`. Com Python 3.8+ instalado, o mesmo comando liga também o painel de rádios em `/configs`.
+
+| Comando | Para quê |
+| :--- | :--- |
+| `npm run build` | Gera em `dist/` a versão compactada, pronta para qualquer hospedagem estática (antes, rode `npm install`) |
+| `npm run preview` | Abre a versão de `dist/` para conferir |
+| `npm test` | Roda todos os testes (usa bastante memória: cerca de 4 GB por arquivo, 3 em paralelo) |
+
+Por segurança, só este computador acessa o jogo. Para abrir em outro aparelho da mesma rede, rode `LEGO_LAN=1 npm start`.
+
+O plano do produto, com o que está pronto e o que falta, está em [`PLANO_PRODUTO.md`](PLANO_PRODUTO.md).
+
+---
+
 ## 🎮 Pilares do Jogo
 
 * **100% Mundo Aberto (Sem Modo História Linear):** Liberdade total desde o primeiro segundo para voar pelos arranha-céus, impedir assaltos no **Super Banco Central**, separar guerras de facções nas ruas, dirigir viaturas/tanques/jatos e desbloquear heróis e chefões.
@@ -59,6 +81,17 @@ As 3 facções criminosas **são inimigas entre si** e entram em guerra aberta q
 9. **Barão Vermelho** *(Chefe Supremo do CV)* — Dois Fuzis Dourados, Lança-Granadas incendiário e escolta de motoqueiros.
 10. **Mestre do Cofre** *(Estrategista Chefe do PCC)* — Metralhadora Giratória, Bomba C4 remota e SUV Blindada.
 11. **General Overlord** *(Comandante Mecha da A.R.E.S. — Big-Fig)* — Canhão de Plasma, voo pesado a jato e Drones Laser.
+
+---
+
+## 🏆 O Que Fazer na Cidade
+
+* **Primeiros Passos:** 9 objetivos curtos ensinam o básico em jogo. Dá para pular em Pausa > Cidade.
+* **51 Blocos Dourados:** 22 espalhados pelas regiões, 21 dentro de cofres, paredes rachadas e objetos prateados, 6 em corridas e 2 em eventos de guerra.
+* **6 Corridas de Anéis:** 3 de carro (pare 1 segundo no anel de largada) e 3 voando, com ouro, prata e bronze.
+* **Melhorias:** multiplicadores de studs (x2 a x10) e ímã em 3 níveis, comprados com studs e liberados por blocos.
+* **Pausa > Cidade:** hora do dia, ritmo da guerra (paz, normal, guerra total), confronto de facções, invasão de mechas e assalto ao banco.
+* **Salvamento automático** a cada minuto e nos momentos importantes. "Continuar" volta ao lugar onde você parou.
 
 ---
 

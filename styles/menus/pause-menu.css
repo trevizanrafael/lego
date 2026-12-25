@@ -6,13 +6,13 @@
 body.is-paused #top-bar, body.is-paused #minimap-container, body.is-paused #minimap-panel,
 body.is-paused #crosshair, body.is-paused #tiktok-radio-hud, body.is-paused #gta6-radio-wheel-overlay,
 body.is-paused #radio-now-playing-toast, body.is-paused #region-toast, body.is-paused #wanted-event-banner,
-body.is-paused #vehicle-prompt, body.is-paused #objective-hud, body.is-paused #pointer-prompt,
+body.is-paused #vehicle-prompt, body.is-paused .objective-hud, body.is-paused #pointer-prompt,
 body.is-paused #menu-keyhints-bar,
 body.is-paused #ui-overlay > :not(#pause-options-modal):not(#title-screen-overlay):not(#tactical-loading-screen):not(#menu-confirm-dialog),
 body.game-paused #top-bar, body.game-paused #minimap-container, body.game-paused #minimap-panel,
 body.game-paused #crosshair, body.game-paused #tiktok-radio-hud, body.game-paused #gta6-radio-wheel-overlay,
 body.game-paused #radio-now-playing-toast, body.game-paused #region-toast, body.game-paused #wanted-event-banner,
-body.game-paused #vehicle-prompt, body.game-paused #objective-hud, body.game-paused #pointer-prompt,
+body.game-paused #vehicle-prompt, body.game-paused .objective-hud, body.game-paused #pointer-prompt,
 body.game-paused #menu-keyhints-bar,
 body.game-paused #ui-overlay > :not(#pause-options-modal):not(#title-screen-overlay):not(#tactical-loading-screen):not(#menu-confirm-dialog) {
   visibility: hidden !important;
@@ -205,6 +205,7 @@ body.settings-over-title #pause-options-modal { background: rgba(3, 5, 9, 0.96);
 .pause-blade-btn:nth-child(5) { --blade-idx: 4; }
 .pause-blade-btn:nth-child(6) { --blade-idx: 5; }
 .pause-blade-btn:nth-child(7) { --blade-idx: 6; }
+.pause-blade-btn:nth-child(8) { --blade-idx: 7; }
 
 .pause-blade-btn.pause-blade-danger { color: #f87171; }
 
@@ -394,7 +395,7 @@ body.settings-over-title #pause-options-modal { background: rgba(3, 5, 9, 0.96);
   font-family: var(--font-display);
   font-size: clamp(1.55rem, 2.05vw, 2.25rem);
   font-weight: 700;
-  line-height: 0.9;
+  line-height: 1.2;
   letter-spacing: 0.06em;
   color: #f8fafc;
   text-transform: uppercase;

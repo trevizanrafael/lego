@@ -19,6 +19,9 @@ import { installPauseMenuController } from './hud/PauseMenuController.js';
 import { installCharacterStoreSubview } from './hud/CharacterStoreSubview.js';
 import { installSettingsScreenController } from './hud/SettingsScreenController.js';
 import { installTitleAndSaveSlotsController } from './hud/TitleAndSaveSlotsController.js';
+import { installWorldProgressHud } from './hud/WorldProgressHud.js';
+import { installCityControlSubview } from './hud/CityControlSubview.js';
+import { installAutosaveController } from './hud/AutosaveController.js';
 import { installPauseAndSettingsController } from './hud/PauseAndSettingsController.js';
 
 /**
@@ -166,6 +169,7 @@ export class LegoHud {
     this._ensureCharacterGridDom?.();
     this._initTikTokRadioModal();
     this._initTitleScreenAndPauseMenu();
+    this._initAutosave();
     this.setCharacterPortrait('cv_marretao', 'MARRETÃO');
     this.setPlayerHealth(380, 380, false);
     this.setPlayerFaction(this.playerFaction);
@@ -183,6 +187,7 @@ export class LegoHud {
     } else if (!this.isLoadingActive && !this.isPauseMenuOpen) {
       this.sessionPlayTimeSec += Math.max(0, Math.min(0.25, Number(dt) || 0));
     }
+    this.updateAutosave(dt);
     if (this.isTitleScreenActive || this.isLoadingActive) {
       if (this.tiktokRadio?.isPlaying) this.tiktokRadio.stopAllPlayback();
     } else if (this.tiktokRadio) {
@@ -215,3 +220,6 @@ installCharacterStoreSubview(LegoHud);
 installSettingsScreenController(LegoHud);
 installTitleAndSaveSlotsController(LegoHud);
 installPauseAndSettingsController(LegoHud);
+installAutosaveController(LegoHud);
+installWorldProgressHud(LegoHud);
+installCityControlSubview(LegoHud);

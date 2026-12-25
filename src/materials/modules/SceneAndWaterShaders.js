@@ -6,8 +6,28 @@
 export const LEGO_SHADER_GLOBALS = {
   uLegoFxEnabled: { value: 1.0 },
   uLegoMicroBevelScale: { value: 1.0 },
-  uLegoHeightFogMin: { value: 0.28 }
+  uLegoHeightFogMin: { value: 0.28 },
+  /** Força da luz ambiente do céu (o Three r160 não tem `scene.environmentIntensity`). */
+  uLegoEnvScale: { value: 1.0 }
 };
+
+/** Escala toda a luz indireta do mapa de ambiente pela hora do dia. */
+function injectEnvironmentScale(shader) {
+  shader.uniforms.uLegoEnvScale = LEGO_SHADER_GLOBALS.uLegoEnvScale;
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform float uLegoEnvScale;')
+    .replace(
+      '#include <lights_fragment_maps>',
+      `#include <lights_fragment_maps>
+#if defined( RE_IndirectDiffuse )
+  iblIrradiance *= uLegoEnvScale;
+#endif
+#if defined( RE_IndirectSpecular )
+  radiance *= uLegoEnvScale;
+  clearcoatRadiance *= uLegoEnvScale;
+#endif`
+    );
+}
 
 export function setLegoShaderQualityFX({ enabled = true, microBevel = 1.0 } = {}) {
   LEGO_SHADER_GLOBALS.uLegoFxEnabled.value = enabled ? 1.0 : 0.0;
@@ -17,7 +37,7 @@ export function setLegoShaderQualityFX({ enabled = true, microBevel = 1.0 } = {}
 /**
  * Injeta Micro-Chanfro / Realce ABS LEGO + Height-Fog atenuado por altitude (Y):
  * - Mantém Torre dos Heróis (310m) e Aeroporta-Aviões (410m) nítidos acima da névoa baixa da cidade.
- * - Usa glsl padrão WebGL2/Three.js e cache unificado `lego-surface-v1`.
+ * - Usa glsl padrão WebGL2/Three.js e cache unificado `lego-surface-v2`.
  */
 export function applyLegoSurfaceFX(mat, options = {}) {
   if (!mat || typeof mat.onBeforeCompile !== 'function') return mat;
@@ -26,9 +46,10 @@ export function applyLegoSurfaceFX(mat, options = {}) {
   const bevelWeight = options.bevelWeight ?? 1.0;
   mat.userData = mat.userData || {};
   mat.userData.hasLegoSurfaceFX = true;
-  mat.customProgramCacheKey = () => 'lego-surface-v1';
+  mat.customProgramCacheKey = () => 'lego-surface-v2';
 
   mat.onBeforeCompile = (shader) => {
+    injectEnvironmentScale(shader);
     shader.uniforms.uLegoFxEnabled = LEGO_SHADER_GLOBALS.uLegoFxEnabled;
     shader.uniforms.uLegoMicroBevelScale = LEGO_SHADER_GLOBALS.uLegoMicroBevelScale;
     shader.uniforms.uLegoHeightFogMin = LEGO_SHADER_GLOBALS.uLegoHeightFogMin;
@@ -153,9 +174,10 @@ export function applyAnimatedLegoWaterShader(mat, sharedUniforms, options = {}) 
   mat.userData = mat.userData || {};
   mat.userData.hasAnimatedLegoWater = true;
   mat.userData.waterUniforms = uniforms;
-  mat.customProgramCacheKey = () => `lego-water-v2-${variant}`;
+  mat.customProgramCacheKey = () => `lego-water-v3-${variant}`;
 
   mat.onBeforeCompile = (shader) => {
+    injectEnvironmentScale(shader);
     shader.uniforms.uWaterTime = uniforms.uTime;
     shader.uniforms.uWaterWaveAmp = { value: waveAmp };
     shader.uniforms.uWaterWaveFreq = { value: waveFreq };

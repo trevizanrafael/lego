@@ -353,11 +353,12 @@ export const invasionWarDirectorMethods = {
 
     // Assalto ao Super Banco (roda no Centro, fora dos territórios)
     this.world.superBankData?.update?.(dt);
-    this.bankHeist.tick(dt, playerPos);
-    if (this.bankHeist.isEngaged) {
+    if (!this.cityEvent?.isEngaged) this.bankHeist.tick(dt, playerPos);
+    const eventZone = this.bankHeist.isEngaged ? this._bankZoneState : this.cityEvent?.zoneState;
+    if (eventZone) {
       this._updateConvoyDrops(dt);
-      this._updateCombatUnitsAndHealBeams(dt, playerPos, controller, this._bankZoneState);
-      this._updateProjectilesAndShockwaves(dt, playerPos, controller, this._bankZoneState);
+      this._updateCombatUnitsAndHealBeams(dt, playerPos, controller, eventZone);
+      this._updateProjectilesAndShockwaves(dt, playerPos, controller, eventZone);
       return;
     }
 
@@ -372,8 +373,13 @@ export const invasionWarDirectorMethods = {
       return;
     }
 
-    const strictZone = getTerritoryZoneAt(playerPos.x, playerPos.z, 0);
-    const hysteresisZone = getTerritoryZoneAt(playerPos.x, playerPos.z, 14);
+    let strictZone = getTerritoryZoneAt(playerPos.x, playerPos.z, 0);
+    let hysteresisZone = getTerritoryZoneAt(playerPos.x, playerPos.z, 14);
+    // Cidade em paz: dá para passear em território rival sem começar uma invasão.
+    if (this.cityActivity === 'peace' && strictZone && this.territories[strictZone.id].ownerFaction !== this.playerFaction) {
+      strictZone = null;
+      hysteresisZone = null;
+    }
 
     if (strictZone) {
       const targetState = this.territories[strictZone.id];
@@ -419,7 +425,11 @@ export const invasionWarDirectorMethods = {
       return;
     }
 
-    this.counterAttack.tick(dt, playerPos);
+    // Em paz ninguém contra-ataca; em guerra total as ameaças chegam 3x mais rápido.
+    if (this.cityActivity !== 'peace' || this.counterAttack.isActive) {
+      const pace = this.cityActivity === 'war' && !this.counterAttack.isActive ? 3 : 1;
+      this.counterAttack.tick(dt * pace, playerPos);
+    }
 
     if (!this.activeZoneId) return;
 

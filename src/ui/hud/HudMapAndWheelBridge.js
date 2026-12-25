@@ -1,5 +1,6 @@
 import { soundFX } from '../../audio/SoundFX.js';
 import { renderMinimapRadar } from '../MinimapRenderer.js';
+import { focusFullMapOnPlayer } from '../map/TacticalMapInteractionController.js';
 import {
   populateFullMapSidebar,
   bindFullMapInteractions,
@@ -134,6 +135,7 @@ export function installHudMapAndWheelBridge(LegoHud) {
           document.exitPointerLock();
         }
         if (world && this._lastController) {
+          focusFullMapOnPlayer(this, this._lastController.position);
           bindFullMapInteractions(this, world, this._lastController);
           populateFullMapSidebar(this, world, this._lastController);
           this.renderFullMap(world, this._lastController.position, this._lastController.facingAngle, this._lastController);

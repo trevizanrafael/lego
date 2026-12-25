@@ -79,6 +79,7 @@ export function installMenuFocusNavigation(LegoHud) {
       if (this.isConfirmDialogOpen) return 'dialog';
       if (this.isPauseMenuOpen) {
         if (this._isPanelVisible(this.charactersSubviewEl, 'characters-subview')) return 'pause-characters';
+        if (this.citySubviewEl && !hasCls(this.citySubviewEl, 'hidden')) return 'pause-city';
         if (this._isPanelVisible(this.settingsSubviewEl, 'settings-subview')) return 'settings';
         if (this.isTitleScreenActive && hasCls(this.pauseIngameActionsEl, 'hidden')) return 'settings';
         return 'pause-main';
@@ -114,6 +115,7 @@ export function installMenuFocusNavigation(LegoHud) {
       }
       if (screen === 'title-credits') return [byId('btn-credits-back')].filter((el) => Boolean(el) && isVisibleEnabled(el));
       if (screen === 'pause-main') return queryEnabled(this.pauseIngameActionsEl || byId('pause-ingame-actions'), 'button', (el) => el.tagName === 'BUTTON');
+      if (screen === 'pause-city') return this.cityRowEls || [];
       if (screen === 'pause-characters') {
         const grid = this.charStoreGridEl || byId('char-store-grid');
         return queryEnabled(grid, '.char-store-card', (el) => hasCls(el, 'char-store-card'));
@@ -150,7 +152,8 @@ export function installMenuFocusNavigation(LegoHud) {
       targetEl?.classList?.add('is-nav-focused');
       this._trackedFocusedEls.push(targetEl);
       if (scroll) targetEl?.scrollIntoView?.({ block: 'nearest' });
-      this._updateFocusedOptionDescription?.(targetEl);
+      if (this._activeMenuContext === 'pause-city') this.onCityRowFocused?.(targetEl);
+      else this._updateFocusedOptionDescription?.(targetEl);
       if (targetEl?.dataset?.charKey) this._syncCharacterStoreHoverFocus?.(targetEl.dataset.charKey);
       if (withSound && changed) playMenuMoveSound();
       return targetEl;
@@ -169,6 +172,8 @@ export function installMenuFocusNavigation(LegoHud) {
     _onMenuMouseOver(e) {
       const screen = this._resolveActiveMenuScreen();
       if (!screen || screen === 'loading' || screen === 'dialog' || !e?.target) return;
+      // Redesenhar a lista sob o ponteiro parado também dispara `mouseover`: não rouba o foco do teclado.
+      if (e.movementX === 0 && e.movementY === 0) return;
       const items = this._getNavigableItems(screen);
       const idx = items.findIndex((item) => containsNode(item, e.target));
       if (idx !== -1 && (idx !== this._menuFocusIndex || this._focusedMenuEl !== items[idx])) {
@@ -214,6 +219,7 @@ export function installMenuFocusNavigation(LegoHud) {
         return focusedEl.click?.();
       }
       if (screen === 'pause-characters') return this.triggerCharacterStorePrimaryAction?.();
+      if (screen === 'pause-city') return this.activateCityRow?.((this.cityRowEls || []).indexOf(focusedEl));
       if (screen === 'title-main' || screen === 'title-credits') { playMenuConfirmSound(); return focusedEl.click?.(); }
       if (screen === 'title-slots') {
         playMenuConfirmSound();
@@ -248,6 +254,7 @@ export function installMenuFocusNavigation(LegoHud) {
         return this.openPauseMainView?.('btn-pause-switch-faction');
       }
       if (screen === 'pause-characters') return this.openPauseMainView?.(this._pauseReturnBladeId || 'btn-pause-heroes');
+      if (screen === 'pause-city') return this.openPauseMainView?.('btn-pause-city');
       if (screen === 'settings') {
         if (this.isTitleScreenActive) {
           this.setPauseMenuOpen?.(false, this._lastController, true);
@@ -331,6 +338,18 @@ export function installMenuFocusNavigation(LegoHud) {
         return;
       }
 
+      if (screen === 'pause-city') {
+        const tabDir = code === 'KeyQ' || code === 'PageUp' ? -1 : code === 'KeyE' || code === 'PageDown' ? 1 : 0;
+        const adjust = code === 'ArrowLeft' || code === 'KeyA' ? -1 : code === 'ArrowRight' || code === 'KeyD' ? 1 : 0;
+        if (tabDir || adjust) {
+          e.preventDefault?.();
+          e.stopPropagation?.();
+          if (tabDir && !e.repeat) { playMenuMoveSound(); this.stepCityPanelTab?.(tabDir); }
+          if (adjust) this.adjustCityRow?.(items.indexOf(focusedEl), adjust);
+          return;
+        }
+      }
+
       if (screen === 'settings') {
         if (code === 'KeyQ' || code === 'PageUp' || code === 'KeyE' || code === 'PageDown') {
           e.preventDefault?.();
@@ -395,7 +414,7 @@ export function installMenuFocusNavigation(LegoHud) {
       const barEl = this.menuKeyHintsBarEl || byId('menu-keyhints-bar');
       if (!barEl) return;
       const screen = this._resolveActiveMenuScreen();
-      if (!screen || screen === 'loading' || screen === 'pause-main' || screen === 'settings' || screen === 'pause-characters') { barEl.classList?.add('hidden'); return; }
+      if (!screen || screen === 'loading' || screen === 'pause-main' || screen === 'settings' || screen === 'pause-characters' || screen === 'pause-city') { barEl.classList?.add('hidden'); return; }
       barEl.classList?.remove('hidden');
       const lang = this.settings?.language || 'pt-BR';
       const isEn = lang === 'en-US';

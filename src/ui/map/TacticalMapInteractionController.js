@@ -156,6 +156,18 @@ export function getLandmarkPinWorldCoords(lm) {
   };
 }
 
+/** Zoom de abertura: mostra os bairros ao redor do jogador com os rótulos separados. */
+const OPENING_MAP_ZOOM = 3.2;
+
+/** Abre o mapa já centrado no jogador; [CENTRALIZAR] continua mostrando o continente inteiro. */
+export function focusFullMapOnPlayer(hud, position) {
+  if (!hud.fullmapCanvas || !position) return;
+  const scale = (0.088 / WORLD_SCALE) * OPENING_MAP_ZOOM;
+  hud.mapZoom = OPENING_MAP_ZOOM;
+  hud.mapPanX = hud.fullmapCanvas.width * 0.02 - position.x * scale;
+  hud.mapPanY = hud.fullmapCanvas.height * 0.02 - position.z * scale;
+}
+
 export function bindFullMapInteractions(hud, world, controller) {
   if (!hud.fullmapCanvas || hud._fullmapEventsBound) return;
   hud._fullmapEventsBound = true;

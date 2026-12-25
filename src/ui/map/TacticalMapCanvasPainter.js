@@ -1,3 +1,4 @@
+import { drawOpenWorldMarker } from './OpenWorldMapMarkers.js';
 import {
   drawCanvasVectorIcon,
   remapBlockColorToGothamNoir,
@@ -502,6 +503,9 @@ export function renderFullMapCanvas(hud, world, playerPos, playerFacingYaw = 0) 
       ctx.restore();
     }
   }
+
+  // Blocos Dourados e largadas de corrida
+  for (const m of world.openWorld?.getMapMarkers() || []) drawOpenWorldMarker(ctx, m, toX(m.x), toY(m.z), 5);
 
   // 7.5 Telemetria Viva no Mapa [M]: Zonas de Guerra, Combatentes e Comboio ($)
   if (world.livingCity) {

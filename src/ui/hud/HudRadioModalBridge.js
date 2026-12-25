@@ -17,6 +17,12 @@ function escapeHtml(raw) {
     .replace(/"/g, '&quot;');
 }
 
+/** Endereço do painel de rádio no mesmo servidor que abriu o jogo. */
+function radioPanelAddress() {
+  const host = typeof location !== 'undefined' ? location.host : '';
+  return `${host || 'localhost:5173'}/configs`;
+}
+
 export function installHudRadioModalBridge(LegoHud) {
   definePrototypeMethods(LegoHud, {
     _formatRadioTime(sec) {
@@ -206,7 +212,7 @@ export function installHudRadioModalBridge(LegoHud) {
         if (this.radioWheelCenterGenreEl) this.radioWheelCenterGenreEl.textContent = 'SILÊNCIO TÁTICO';
         this.radioWheelCoverWrapEl?.classList.add('hidden');
         if (this.radioWheelTrackTitleEl) this.radioWheelTrackTitleEl.textContent = 'SINTONIZE UMA ESTAÇÃO AO REDOR';
-        if (this.radioWheelTrackArtistEl) this.radioWheelTrackArtistEl.textContent = 'Gerencie suas rádios em localhost:5173/configs';
+        if (this.radioWheelTrackArtistEl) this.radioWheelTrackArtistEl.textContent = `Gerencie suas rádios em ${radioPanelAddress()}`;
         return;
       }
 
@@ -235,7 +241,7 @@ export function installHudRadioModalBridge(LegoHud) {
       } else {
         this.radioWheelCoverWrapEl?.classList.add('hidden');
         if (this.radioWheelTrackTitleEl) this.radioWheelTrackTitleEl.textContent = 'SEM FAIXAS NESTA ESTAÇÃO';
-        if (this.radioWheelTrackArtistEl) this.radioWheelTrackArtistEl.textContent = 'Arraste músicas em localhost:5173/configs';
+        if (this.radioWheelTrackArtistEl) this.radioWheelTrackArtistEl.textContent = `Arraste músicas em ${radioPanelAddress()}`;
       }
     },
 

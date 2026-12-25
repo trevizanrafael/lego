@@ -29,6 +29,7 @@ DATA_DIR = ROOT_DIR / "data" / "radio"
 MEDIA_DIR = DATA_DIR / "media"
 STATE_FILE = DATA_DIR / "radio_state.json"
 STATE_LOCK = threading.Lock()
+ALLOW_LAN = os.environ.get("LEGO_LAN", "") in ("1", "true", "yes")
 
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 MEDIA_DIR.mkdir(parents=True, exist_ok=True)
@@ -326,6 +327,14 @@ class LegoGameRequestHandler(SimpleHTTPRequestHandler):
         raw = self.rfile.read(length)
         return json.loads(raw.decode("utf-8"))
 
+    def send_head(self):
+        # Nunca serve arquivos ocultos (.git, .env...) da pasta do projeto
+        parts = unquote(urlparse(self.path).path).replace("\\", "/").split("/")
+        if any(p.startswith(".") and p not in (".", "..") for p in parts):
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return None
+        return super().send_head()
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         clean_path = unquote(parsed.path)
@@ -559,6 +568,14 @@ import socket
 
 class QuietThreadingHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
+
+    def verify_request(self, request, client_address) -> bool:
+        # Por padrão só este computador acessa (o painel /configs grava arquivos e baixa músicas).
+        # Para jogar de outro aparelho da mesma rede: LEGO_LAN=1
+        if ALLOW_LAN:
+            return True
+        ip = str(client_address[0]).replace("::ffff:", "")
+        return ip == "::1" or ip.startswith("127.")
 
     def handle_error(self, request, client_address) -> None:
         exc = sys.exc_info()[1]

@@ -47,6 +47,7 @@ export function installPauseAndSettingsController(LegoHud) {
       this._refreshTitleContinueAndLoadState?.();
       this._refreshLanguageAndOptionsUI();
       this.refreshMenuNavigationFocus?.(true);
+      this._warnTouchOnlyDevice?.();
     },
 
     saveCurrentProgress() {
@@ -57,6 +58,7 @@ export function installPauseAndSettingsController(LegoHud) {
         getDefaultHybridOperatorKey(validFaction);
       writeSaveSlot(this.activeSaveSlot || 0, {
         goldenBricks: this.goldenBricks || 0,
+        worldProgress: this.exportWorldProgress?.(),
         faction: validFaction,
         studs: this.totalStuds || 0,
         operatorKey: activeCharKey,
@@ -111,6 +113,7 @@ export function installPauseAndSettingsController(LegoHud) {
       } else {
         this.settingsSubviewEl?.classList?.add('hidden');
         this.charactersSubviewEl?.classList?.add('hidden');
+        this.citySubviewEl?.classList?.add('hidden');
         this.pauseModalEl?.classList?.remove('pause-anim-in');
         document.body?.classList?.remove('is-paused', 'game-paused', 'settings-over-title');
         if (!this.isTitleScreenActive && !this.isLoadingActive && !keepTitleState) {

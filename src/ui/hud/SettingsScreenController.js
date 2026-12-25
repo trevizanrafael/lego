@@ -30,7 +30,7 @@ function mkEl(tag, id = '', cls = [], attrs = {}, kids = []) {
 
 const PANEL_SPECS = {
   audio: [['s', 'masterVol', 'lbl-master-vol', 'slider-master-vol', 'val-master-vol', 0, 100, 5, 85], ['s', 'musicVol', 'lbl-music-vol', 'slider-music-vol', 'val-music-vol', 0, 100, 5, 55], ['s', 'sfxVol', 'lbl-sfx-vol', 'slider-sfx-vol', 'val-sfx-vol', 0, 100, 5, 90]],
-  video: [['st', 'graphicsQuality', 'lbl-graphics-quality', 'graphicsQuality', 'val-graphics-quality'], ['s', 'fov', 'lbl-fov', 'slider-fov', 'val-fov', 50, 85, 1, 60], ['st', 'fullscreen', 'lbl-fullscreen', 'fullscreen', 'val-fullscreen'], ['st', 'timeMode', 'lbl-time-mode', 'timeMode', 'btn-pause-time-mode'], ['st', 'killEffect', 'lbl-kill-effect', 'killEffect', 'val-kill-effect'], ['st', 'showFps', 'lbl-show-fps', 'showFps', 'val-show-fps']],
+  video: [['st', 'graphicsQuality', 'lbl-graphics-quality', 'graphicsQuality', 'val-graphics-quality'], ['s', 'brightness', 'lbl-brightness', 'slider-brightness', 'val-brightness', 70, 160, 5, 100], ['s', 'fov', 'lbl-fov', 'slider-fov', 'val-fov', 50, 85, 1, 60], ['st', 'fullscreen', 'lbl-fullscreen', 'fullscreen', 'val-fullscreen'], ['st', 'timeMode', 'lbl-time-mode', 'timeMode', 'btn-pause-time-mode'], ['st', 'killEffect', 'lbl-kill-effect', 'killEffect', 'val-kill-effect'], ['st', 'showFps', 'lbl-show-fps', 'showFps', 'val-show-fps']],
   controls: [['s', 'mouseSens', 'lbl-mouse-sens', 'slider-mouse-sens', 'val-mouse-sens', 20, 250, 5, 100], ['st', 'invertY', 'lbl-invert-y', 'invertY', 'val-invert-y'], ['s', 'gamepadSens', 'lbl-gamepad-sens', 'slider-gamepad-sens', 'val-gamepad-sens', 20, 250, 5, 100], ['st', 'gamepadAimAssist', 'lbl-gamepad-aim-assist', 'gamepadAimAssist', 'val-gamepad-aim-assist'], ['km', 'controlsList', 'lbl-controls-list', 'controls-keymap-grid']],
   game: [['st', 'language', 'lbl-lang-select', 'language', 'btn-pause-language'], ['st', 'regionToast', 'lbl-region-toast', 'regionToast', 'btn-toggle-region-toast'], ['st', 'damageNumbers', 'lbl-damage-numbers', 'damageNumbers', 'val-damage-numbers'], ['a', 'row-reset-territories', 'resetTerritories', 'lbl-reset-territories', 'btn-pause-reset-territories', 'resetTerritories', 1]]
 };
@@ -93,7 +93,7 @@ export function installSettingsScreenController(LegoHud) {
       for (const [prop, id] of [
         ['settingsTabsBarEl', 'settings-tabs-bar'], ['sliderMasterEl', 'slider-master-vol'], ['sliderMusicEl', 'slider-music-vol'],
         ['sliderSfxEl', 'slider-sfx-vol'], ['valMasterEl', 'val-master-vol'], ['valMusicEl', 'val-music-vol'], ['valSfxEl', 'val-sfx-vol'],
-        ['valGraphicsQualityEl', 'val-graphics-quality'], ['sliderFovEl', 'slider-fov'], ['valFovEl', 'val-fov'],
+        ['valGraphicsQualityEl', 'val-graphics-quality'], ['sliderBrightnessEl', 'slider-brightness'], ['valBrightnessEl', 'val-brightness'], ['sliderFovEl', 'slider-fov'], ['valFovEl', 'val-fov'],
         ['valFullscreenEl', 'val-fullscreen'], ['btnPauseTimeModeEl', 'btn-pause-time-mode'], ['valKillEffectEl', 'val-kill-effect'],
         ['valShowFpsEl', 'val-show-fps'], ['valDamageNumbersEl', 'val-damage-numbers'],
         ['sliderMouseSensEl', 'slider-mouse-sens'], ['valMouseSensEl', 'val-mouse-sens'], ['valInvertYEl', 'val-invert-y'], ['sliderGamepadSensEl', 'slider-gamepad-sens'], ['valGamepadSensEl', 'val-gamepad-sens'], ['valGamepadAimAssistEl', 'val-gamepad-aim-assist'],
@@ -153,6 +153,14 @@ export function installSettingsScreenController(LegoHud) {
         this._scheduleSaveSettings();
       };
       for (const sEl of [this.sliderMasterEl, this.sliderMusicEl, this.sliderSfxEl]) bindRange(sEl, onVol);
+
+      bindRange(this.sliderBrightnessEl, () => {
+        const pct = Math.max(70, Math.min(160, Math.round(Number(this.sliderBrightnessEl?.value ?? 100))));
+        this.settings.brightness = Number((pct / 100).toFixed(2));
+        if (this.valBrightnessEl) this.valBrightnessEl.textContent = `${pct}%`;
+        this.onChangeBrightness?.(this.settings.brightness);
+        this._scheduleSaveSettings();
+      });
 
       bindRange(this.sliderFovEl, () => {
         const fov = Math.max(50, Math.min(85, Math.round(Number(this.sliderFovEl?.value ?? 60))));
@@ -316,9 +324,10 @@ export function installSettingsScreenController(LegoHud) {
         Object.assign(this.settings, { masterVolume: d.masterVolume, musicVolume: d.musicVolume, sfxVolume: d.sfxVolume });
         soundFX.setVolumes({ masterVolume: d.masterVolume, musicVolume: d.musicVolume, sfxVolume: d.sfxVolume });
       } else if (tab === 'video') {
-        Object.assign(this.settings, { graphicsQuality: d.graphicsQuality, fov: d.fov, timeMode: d.timeMode, killEffect: d.killEffect, showFps: d.showFps });
+        Object.assign(this.settings, { graphicsQuality: d.graphicsQuality, fov: d.fov, brightness: d.brightness, timeMode: d.timeMode, killEffect: d.killEffect, showFps: d.showFps });
         if (this._isFullscreenActive()) { this._isFullscreenFallback = false; document?.fullscreenElement && document.exitFullscreen?.()?.catch?.(() => {}); }
         this.onChangeGraphicsQuality?.(d.graphicsQuality);
+        this.onChangeBrightness?.(d.brightness);
         this.onChangeTimeMode?.(d.timeMode);
         this.onChangeKillEffect?.(d.killEffect);
         this.setShowFpsEnabled?.(d.showFps);
@@ -356,7 +365,7 @@ export function installSettingsScreenController(LegoHud) {
         ['settings-title', t.settingsTitle], ['pause-close-btn', t.backBtn], ['tab-btn-audio', t.settingsTabs?.audio],
         ['tab-btn-video', t.settingsTabs?.video], ['tab-btn-controls', t.settingsTabs?.controls], ['tab-btn-game', t.settingsTabs?.game],
         ['lbl-master-vol', t.masterVol], ['lbl-music-vol', t.musicVol], ['lbl-sfx-vol', t.sfxVol],
-        ['lbl-graphics-quality', t.graphicsQualityLabel], ['lbl-fov', t.fovLabel], ['lbl-fullscreen', t.fullscreenLabel],
+        ['lbl-graphics-quality', t.graphicsQualityLabel], ['lbl-fov', t.fovLabel], ['lbl-brightness', t.brightnessLabel], ['lbl-fullscreen', t.fullscreenLabel],
         ['lbl-time-mode', t.timeOfDayLabel], ['lbl-kill-effect', t.killEffectLabel], ['lbl-show-fps', t.showFpsLabel], ['lbl-mouse-sens', t.mouseSensLabel], ['lbl-invert-y', t.invertYLabel], ['lbl-gamepad-sens', t.gamepadSensLabel], ['lbl-gamepad-aim-assist', t.gamepadAimAssistLabel],
         ['lbl-controls-list', t.controlsSectionTitle], ['lbl-lang-select', t.langLabel], ['lbl-region-toast', t.regionToastToggle],
         ['lbl-damage-numbers', t.damageNumbersLabel],
@@ -372,7 +381,7 @@ export function installSettingsScreenController(LegoHud) {
       const padSensPct = Math.max(20, Math.min(250, Math.round(Number(this.settings.gamepadSensitivity ?? 1.0) * 100)));
       for (const [sEl, vEl, num, suf] of [
         [this.sliderMasterEl, this.valMasterEl, mPct, '%'], [this.sliderMusicEl, this.valMusicEl, muPct, '%'],
-        [this.sliderSfxEl, this.valSfxEl, sPct, '%'], [this.sliderFovEl, this.valFovEl, fov, '°'], [this.sliderMouseSensEl, this.valMouseSensEl, sensPct, '%'], [this.sliderGamepadSensEl, this.valGamepadSensEl, padSensPct, '%']
+        [this.sliderSfxEl, this.valSfxEl, sPct, '%'], [this.sliderFovEl, this.valFovEl, fov, '°'], [this.sliderBrightnessEl, this.valBrightnessEl, Math.round((this.settings.brightness ?? 1) * 100), '%'], [this.sliderMouseSensEl, this.valMouseSensEl, sensPct, '%'], [this.sliderGamepadSensEl, this.valGamepadSensEl, padSensPct, '%']
       ]) { if (sEl) sEl.value = String(num); if (vEl) vEl.textContent = `${num}${suf}`; }
 
       const qKey = this.settings.graphicsQuality || 'auto';

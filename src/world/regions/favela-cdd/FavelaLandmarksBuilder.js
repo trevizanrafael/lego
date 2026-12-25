@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { applyBeamFade } from '../../atmosphere/LightBeamFade.js';
 import { createLegoBrick } from '../../../materials/LegoMaterials.js';
 import { createSignBoardMesh } from '../../../utils/SignBoardHelper.js';
 import { IS_SCALED_WORLD, ws, wsP, fromWs } from '../../core/WorldLayoutScale.js';
@@ -236,8 +237,10 @@ export function buildCDDSoccerFieldVarzea(world, batcher, cx, yBase, cz) {
 
   const floodConeGeo = new THREE.ConeGeometry(11.5, 19.0, 14, 1, true);
   floodConeGeo.translate(0, -9.5, 0);
+  applyBeamFade(floodConeGeo);
   const floodConeMat = new THREE.MeshBasicMaterial({
     color: 0xe0f2fe,
+    vertexColors: true,
     transparent: true,
     opacity: 0.0,
     blending: THREE.AdditiveBlending,
@@ -340,7 +343,9 @@ export function buildCVBailePlazaAndGiantParedao(world, batcher, cx, yBase, cz) 
   }
 
   const skyBeamGeo = new THREE.ConeGeometry(5.8, 72.0, 14, 1, true);
+  skyBeamGeo.rotateX(Math.PI); // ponta (origem da luz) no holofote, boca para o céu
   skyBeamGeo.translate(0, 36.0, 0);
+  applyBeamFade(skyBeamGeo);
   for (const ts of [
     { dz: -7.5, hex: 0xec4899, phase: 0.0 },
     { dz: 0.0, hex: 0x00f0ff, phase: 2.1 },
@@ -348,6 +353,7 @@ export function buildCVBailePlazaAndGiantParedao(world, batcher, cx, yBase, cz) 
   ]) {
     const mat = new THREE.MeshBasicMaterial({
       color: ts.hex,
+      vertexColors: true,
       transparent: true,
       opacity: 0.0,
       blending: THREE.AdditiveBlending,

@@ -1,3 +1,4 @@
+import { paintOpenWorldMarkers } from '../map/OpenWorldMapMarkers.js';
 import { getSvgIcon, drawCanvasVectorIcon } from '../TacticalIcons.js';
 import { TERRITORY_ZONES, FACTION_THEME } from '../../world/FactionWarSystem.js';
 import { soundFX } from '../../audio/SoundFX.js';
@@ -227,6 +228,8 @@ export function paintLivingCityTacticalBlips(ctx, world, proj) {
     ctx.stroke();
     drawCanvasVectorIcon(ctx, theme.icon, px, py, 6.2, theme.color);
   }
+
+  paintOpenWorldMarkers(ctx, world, proj, maxVisibleLocalR);
 
   // A) Zonas de Guerra Pulsantes (Ícone de Mira / Conflito)
   if (Array.isArray(world.livingCity.activeWarzones)) {
